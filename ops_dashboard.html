@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>North Star Hauling — Operations Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;600;700&family=Source+Code+Pro:wght@400;600&family=Inter:wght@300;400;500&display=swap');
+
+  :root {
+    --navy:        #1B2A4A;
+    --navy-dark:   #111C33;
+    --navy-mid:    #243558;
+    --gold:        #C8922A;
+    --gold-light:  #E8A830;
+    --gold-dim:    #8A6420;
+    --steel:       #3A4E6A;
+    --smoke:       #8FA3B8;
+    --off-white:   #E8EDF2;
+    --white:       #F5F8FA;
+    --green:       #2ECC71;
+    --red:         #E74C3C;
+    --amber:       #F39C12;
+    --bg:          #0D1828;
+    --card:        #172235;
+    --card-border: #243558;
+    --mono:        'Source Code Pro', monospace;
+    --head:        'Oswald', sans-serif;
+    --body:        'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--off-white);
+    font-family: var(--body);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy-dark);
+    border-bottom: 3px solid var(--gold);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-star {
+    font-size: 28px;
+    line-height: 1;
+    animation: pulse-star 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse-star {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.6; }
+  }
+
+  .logo-text {
+    font-family: var(--head);
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--white);
+    text-transform: uppercase;
+  }
+
+  .logo-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--smoke);
+    letter-spacing: 1px;
+    margin-top: 2px;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .run-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--smoke);
+    text-align: right;
+  }
+
+  .run-time strong {
+    display: block;
+    color: var(--gold);
+    font-size: 13px;
+  }
+
+  .status-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.3; }
+  }
+
+  /* ── LAYOUT ── */
+  main {
+    padding: 28px 32px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: var(--head);
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--card-border);
+  }
+
+  /* ── KPI ROW ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-top: 3px solid var(--gold-dim);
+    border-radius: 4px;
+    padding: 18px 20px;
+    transition: border-top-color 0.2s;
+  }
+
+  .kpi-card:hover { border-top-color: var(--gold); }
+
+  .kpi-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--smoke);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-family: var(--head);
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .kpi-value.good  { color: var(--green); }
+  .kpi-value.warn  { color: var(--amber); }
+  .kpi-value.bad   { color: var(--red); }
+
+  .kpi-delta {
+    font-family: var(--mono);
+    font-size: 11px;
+    margin-top: 6px;
+  }
+
+  .kpi-delta.up   { color: var(--green); }
+  .kpi-delta.down { color: var(--red); }
+
+  /* ── TWO-COL MAIN ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 16px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 20px 22px;
+  }
+
+  .card-title {
+    font-family: var(--head);
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--smoke);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--card-border);
+    padding-bottom: 10px;
+  }
+
+  /* ── BAR CHART ── */
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 70px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bar-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--smoke);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bar-track {
+    height: 22px;
+    background: var(--navy-mid);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius: 2px;
+    transition: width 1s cubic-bezier(.4,0,.2,1);
+    position: relative;
+  }
+
+  .bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold-light);
+  }
+
+  .bar-val {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--white);
+    font-weight: 600;
+    text-align: right;
+  }
+
+  /* ── TABLE ── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .data-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--smoke);
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--card-border);
+    text-align: left;
+  }
+
+  .data-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(36,53,88,0.5);
+    vertical-align: middle;
+  }
+
+  .data-table tr:last-child td { border-bottom: none; }
+
+  .data-table tr:hover td {
+    background: rgba(200,146,42,0.05);
+  }
+
+  .mono { font-family: var(--mono); }
+  .right { text-align: right; }
+
+  /* ── STATUS BADGES ── */
+  .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .badge-green  { background: rgba(46,204,113,0.15); color: var(--green); border: 1px solid rgba(46,204,113,0.3); }
+  .badge-amber  { background: rgba(243,156,18,0.15);  color: var(--amber); border: 1px solid rgba(243,156,18,0.3); }
+  .badge-red    { background: rgba(231,76,60,0.15);   color: var(--red);   border: 1px solid rgba(231,76,60,0.3); }
+  .badge-steel  { background: rgba(58,78,106,0.4);    color: var(--smoke); border: 1px solid var(--card-border); }
+
+  /* ── TRUCK CARDS ── */
+  .truck-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .truck-card {
+    background: var(--navy-mid);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 16px 18px;
+  }
+
+  .truck-id {
+    font-family: var(--head);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+
+  .truck-model {
+    font-size: 11px;
+    color: var(--smoke);
+    margin-top: 2px;
+    margin-bottom: 14px;
+  }
+
+  .truck-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .truck-stat-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--smoke);
+    text-transform: uppercase;
+  }
+
+  .truck-stat-val {
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--white);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* ── MAINTENANCE GAUGE ── */
+  .maint-bar-wrap { margin-top: 12px; }
+
+  .maint-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--smoke);
+    margin-bottom: 5px;
+  }
+
+  .maint-track {
+    height: 8px;
+    background: var(--navy-dark);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .maint-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1.2s cubic-bezier(.4,0,.2,1);
+  }
+
+  .fill-green { background: linear-gradient(90deg, #27AE60, var(--green)); }
+  .fill-amber { background: linear-gradient(90deg, #D68910, var(--amber)); }
+  .fill-red   { background: linear-gradient(90deg, #C0392B, var(--red)); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--card-border);
+    padding: 14px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40px;
+  }
+
+  footer span {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--steel);
+    letter-spacing: 1px;
+  }
+
+  /* ── SPARKLINE (SVG inline) ── */
+  .sparkline-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(36,53,88,0.5);
+  }
+  .sparkline-row:last-child { border-bottom: none; }
+
+  .spark-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--smoke);
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .spark-val {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--white);
+    width: 55px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  /* ── INTRO ANIMATION ── */
+  .fade-in {
+    animation: fadeUp 0.5s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in:nth-child(1) { animation-delay: 0.05s; }
+  .fade-in:nth-child(2) { animation-delay: 0.12s; }
+  .fade-in:nth-child(3) { animation-delay: 0.19s; }
+  .fade-in:nth-child(4) { animation-delay: 0.26s; }
+  .fade-in:nth-child(5) { animation-delay: 0.33s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-star">⭐</div>
+    <div>
+      <div class="logo-text">North Star Hauling Co.</div>
+      <div class="logo-sub">Operations Dashboard · Minneapolis–Saint Paul Metro</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="run-time">
+      <strong id="clock">--:-- --</strong>
+      <span id="datestamp">Loading...</span>
+    </div>
+    <div class="status-dot" title="ETL pipeline: NOMINAL"></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- KPI ROW -->
+  <div class="section-label">Today's Snapshot</div>
+  <div class="kpi-grid">
+    <div class="kpi-card fade-in">
+      <div class="kpi-label">Loads Today</div>
+      <div class="kpi-value good">6</div>
+      <div class="kpi-delta up">▲ +1 vs. 7-day avg</div>
+    </div>
+    <div class="kpi-card fade-in">
+      <div class="kpi-label">Tons Hauled</div>
+      <div class="kpi-value">133.4</div>
+      <div class="kpi-delta up">▲ +4.8 tons</div>
+    </div>
+    <div class="kpi-card fade-in">
+      <div class="kpi-label">Fuel Cost / Mile</div>
+      <div class="kpi-value warn">$0.48</div>
+      <div class="kpi-delta down">▼ +$0.03 vs. baseline</div>
+    </div>
+    <div class="kpi-card fade-in">
+      <div class="kpi-label">Gross Margin</div>
+      <div class="kpi-value good">38.2%</div>
+      <div class="kpi-delta up">▲ Above 35% target</div>
+    </div>
+    <div class="kpi-card fade-in">
+      <div class="kpi-label">Open Invoices</div>
+      <div class="kpi-value warn">$14,820</div>
+      <div class="kpi-delta">2 invoices · avg 18 days</div>
+    </div>
+  </div>
+
+  <!-- TWO-COL: JOBS + FLEET -->
+  <div class="section-label" style="margin-top:28px">Active Jobs & Fleet</div>
+  <div class="two-col">
+
+    <!-- Active Jobs Table -->
+    <div class="card">
+      <div class="card-title">Active Jobs — September 2024</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Job #</th>
+            <th>Customer</th>
+            <th>Material</th>
+            <th class="right">Tons</th>
+            <th class="right">Rate/Ton</th>
+            <th class="right">Margin</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono" style="color:var(--gold)">NSH-2024-001</td>
+            <td>Knollwood HOA</td>
+            <td>Class 5 Gravel</td>
+            <td class="mono right">110.6</td>
+            <td class="mono right">$12.50</td>
+            <td class="mono right" style="color:var(--green)">41.2%</td>
+            <td><span class="badge badge-green">Complete</span></td>
+          </tr>
+          <tr>
+            <td class="mono" style="color:var(--gold)">NSH-2024-002</td>
+            <td>Ryan Companies</td>
+            <td>Topsoil</td>
+            <td class="mono right">94.4</td>
+            <td class="mono right">$14.00</td>
+            <td class="mono right" style="color:var(--green)">38.7%</td>
+            <td><span class="badge badge-green">Complete</span></td>
+          </tr>
+          <tr>
+            <td class="mono" style="color:var(--gold)">NSH-2024-003</td>
+            <td>Emerson Demo LLC</td>
+            <td>Demo Debris</td>
+            <td class="mono right">56.6</td>
+            <td class="mono right">$18.00</td>
+            <td class="mono right" style="color:var(--amber)">29.1%</td>
+            <td><span class="badge badge-steel">Complete</span></td>
+          </tr>
+          <tr>
+            <td class="mono" style="color:var(--gold)">NSH-2024-004</td>
+            <td>Carver County</td>
+            <td>Road Base</td>
+            <td class="mono right">137.7</td>
+            <td class="mono right">$11.75</td>
+            <td class="mono right" style="color:var(--green)">44.0%</td>
+            <td><span class="badge badge-amber">In Progress</span></td>
+          </tr>
+          <tr>
+            <td class="mono" style="color:var(--gold)">NSH-2024-005</td>
+            <td>Stonebrooke GC</td>
+            <td>Sand / Fill</td>
+            <td class="mono right">0.0</td>
+            <td class="mono right">$13.25</td>
+            <td class="mono right" style="color:var(--smoke)">—</td>
+            <td><span class="badge badge-steel">Scheduled</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Fleet Status -->
+    <div class="card">
+      <div class="card-title">Fleet Status</div>
+      <div class="truck-grid">
+
+        <div class="truck-card">
+          <div class="truck-id">TRK-01</div>
+          <div class="truck-model">2019 Kenworth T880 · Tri-Axle</div>
+          <div class="truck-stats">
+            <div>
+              <div class="truck-stat-label">Today Miles</div>
+              <div class="truck-stat-val">148</div>
+            </div>
+            <div>
+              <div class="truck-stat-label">Idle %</div>
+              <div class="truck-stat-val" style="color:var(--green)">12%</div>
+            </div>
+            <div>
+              <div class="truck-stat-label">MPG (30d)</div>
+              <div class="truck-stat-val">5.4</div>
+            </div>
+            <div>
+              <div class="truck-stat-label">Odometer</div>
+              <div class="truck-stat-val">84,210</div>
+            </div>
+          </div>
+          <div class="maint-bar-wrap">
+            <div class="maint-label-row">
+              <span>Oil Change</span>
+              <span style="color:var(--green)">4,790 mi remaining</span>
+            </div>
+            <div class="maint-track">
+              <div class="maint-fill fill-green" style="width:68%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="truck-card" style="opacity:0.65; border-style: dashed;">
+          <div class="truck-id" style="color:var(--smoke)">TRK-02</div>
+          <div class="truck-model">Phase 3 · Pending Acquisition</div>
+          <div class="truck-stats">
+            <div>
+              <div class="truck-stat-label">Target Type</div>
+              <div class="truck-stat-val" style="font-size:13px;color:var(--smoke)">Tandem</div>
+            </div>
+            <div>
+              <div class="truck-stat-label">Budget</div>
+              <div class="truck-stat-val" style="font-size:13px;color:var(--smoke)">$95K</div>
+            </div>
+          </div>
+          <div style="margin-top:14px; font-family:var(--mono); font-size:10px; color:var(--gold-dim); letter-spacing:1px; text-transform:uppercase;">
+            ⭑ Fleet expansion — Phase 3
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- THREE-COL: MARGIN CHART + CUSTOMER + ALERTS -->
+  <div class="section-label">Revenue Performance</div>
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+
+    <!-- Margin by Job Type Bar Chart -->
+    <div class="card">
+      <div class="card-title">Gross Margin by Material</div>
+      <div class="bar-chart">
+        <div class="bar-row">
+          <div class="bar-label">Road Base</div>
+          <div class="bar-track"><div class="bar-fill" style="width:88%"></div></div>
+          <div class="bar-val">44.0%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Class 5 Gravel</div>
+          <div class="bar-track"><div class="bar-fill" style="width:82%"></div></div>
+          <div class="bar-val">41.2%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Topsoil</div>
+          <div class="bar-track"><div class="bar-fill" style="width:77%"></div></div>
+          <div class="bar-val">38.7%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Sand / Fill</div>
+          <div class="bar-track"><div class="bar-fill" style="width:66%"></div></div>
+          <div class="bar-val">33.1%</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Demo Debris</div>
+          <div class="bar-track"><div class="bar-fill" style="width:58%; background:linear-gradient(90deg,var(--amber),#F5A623)"></div></div>
+          <div class="bar-val" style="color:var(--amber)">29.1%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer Scorecard -->
+    <div class="card">
+      <div class="card-title">Customer Scorecard</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th class="right">Rev</th>
+            <th class="right">DSO</th>
+            <th>Rating</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-size:11px">Carver County</td>
+            <td class="mono right">$1,618</td>
+            <td class="mono right" style="color:var(--green)">14d</td>
+            <td><span class="badge badge-green">A+</span></td>
+          </tr>
+          <tr>
+            <td style="font-size:11px">Ryan Companies</td>
+            <td class="mono right">$1,322</td>
+            <td class="mono right" style="color:var(--green)">21d</td>
+            <td><span class="badge badge-green">A</span></td>
+          </tr>
+          <tr>
+            <td style="font-size:11px">Knollwood HOA</td>
+            <td class="mono right">$1,383</td>
+            <td class="mono right" style="color:var(--amber)">38d</td>
+            <td><span class="badge badge-amber">B</span></td>
+          </tr>
+          <tr>
+            <td style="font-size:11px">Stonebrooke GC</td>
+            <td class="mono right">—</td>
+            <td class="mono right">—</td>
+            <td><span class="badge badge-steel">New</span></td>
+          </tr>
+          <tr>
+            <td style="font-size:11px">Emerson Demo</td>
+            <td class="mono right">$1,019</td>
+            <td class="mono right" style="color:var(--red)">52d</td>
+            <td><span class="badge badge-red">C</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- System & Maintenance Alerts -->
+    <div class="card">
+      <div class="card-title">Alerts & Actions</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+
+        <div style="background:rgba(46,204,113,0.06); border:1px solid rgba(46,204,113,0.2); border-radius:3px; padding:10px 12px;">
+          <div style="font-family:var(--mono); font-size:10px; color:var(--green); text-transform:uppercase; letter-spacing:1px;">✓ ETL — Nominal</div>
+          <div style="font-size:11px; color:var(--smoke); margin-top:4px;">All 4 pipeline jobs completed successfully · 05:58 AM</div>
+        </div>
+
+        <div style="background:rgba(243,156,18,0.06); border:1px solid rgba(243,156,18,0.25); border-radius:3px; padding:10px 12px;">
+          <div style="font-family:var(--mono); font-size:10px; color:var(--amber); text-transform:uppercase; letter-spacing:1px;">⚠ Invoice Overdue</div>
+          <div style="font-size:11px; color:var(--smoke); margin-top:4px;">Emerson Demo LLC · NSH-INV-01003 · 52 days outstanding · $1,019</div>
+        </div>
+
+        <div style="background:rgba(243,156,18,0.06); border:1px solid rgba(243,156,18,0.25); border-radius:3px; padding:10px 12px;">
+          <div style="font-family:var(--mono); font-size:10px; color:var(--amber); text-transform:uppercase; letter-spacing:1px;">⚠ Fuel Cost Trending Up</div>
+          <div style="font-size:11px; color:var(--smoke); margin-top:4px;">TRK-01 fuel cost/mile +$0.03 vs. 30-day baseline · Monitor</div>
+        </div>
+
+        <div style="background:rgba(58,78,106,0.3); border:1px solid var(--card-border); border-radius:3px; padding:10px 12px;">
+          <div style="font-family:var(--mono); font-size:10px; color:var(--smoke); text-transform:uppercase; letter-spacing:1px;">ℹ DOT Inspection</div>
+          <div style="font-size:11px; color:var(--smoke); margin-top:4px;">TRK-01 annual inspection due in 47 days · Schedule with MnDOT</div>
+        </div>
+
+        <div style="background:rgba(200,146,42,0.06); border:1px solid rgba(200,146,42,0.2); border-radius:3px; padding:10px 12px;">
+          <div style="font-family:var(--mono); font-size:10px; color:var(--gold); text-transform:uppercase; letter-spacing:1px;">⭑ Phase 3 Trigger</div>
+          <div style="font-size:11px; color:var(--smoke); margin-top:4px;">Utilization avg 87% last 30 days · Fleet expansion threshold reached</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer>
+  <span>⭐ NORTH STAR HAULING CO. · OPERATIONS DASHBOARD · V1.0</span>
+  <span>MINNEAPOLIS–SAINT PAUL METRO · DATA REFRESH: 05:58 AM</span>
+  <span>NS-SERVER-01 · ns_hauling DB · PIPELINE: NOMINAL</span>
+</footer>
+
+<script>
+  // Live clock
+  function updateClock() {
+    const now = new Date();
+    const time = now.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    const date = now.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric', year:'numeric'});
+    document.getElementById('clock').textContent = time;
+    document.getElementById('datestamp').textContent = date;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Animate bars on load
+  document.querySelectorAll('.bar-fill, .maint-fill').forEach(el => {
+    const w = el.style.width;
+    el.style.width = '0%';
+    setTimeout(() => { el.style.width = w; }, 200);
+  });
+</script>
+</body>
+</html>

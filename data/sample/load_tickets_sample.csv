@@ -1,0 +1,21 @@
+load_id,truck_id,driver_id,job_id,material_type,pickup_loc,delivery_loc,load_dttm,tons,load_number,notes
+LD-2024-0001,TRK-01,DRV-001,JOB-2024-001,Class 5 Gravel,Aggregate Industries - Rogers MN,Knollwood HOA - Hopkins MN,2024-09-03 07:14:00,22.340,1,
+LD-2024-0002,TRK-01,DRV-001,JOB-2024-001,Class 5 Gravel,Aggregate Industries - Rogers MN,Knollwood HOA - Hopkins MN,2024-09-03 08:52:00,22.180,2,
+LD-2024-0003,TRK-01,DRV-001,JOB-2024-001,Class 5 Gravel,Aggregate Industries - Rogers MN,Knollwood HOA - Hopkins MN,2024-09-03 10:31:00,21.990,3,
+LD-2024-0004,TRK-01,DRV-001,JOB-2024-001,Class 5 Gravel,Aggregate Industries - Rogers MN,Knollwood HOA - Hopkins MN,2024-09-03 12:18:00,22.440,4,
+LD-2024-0005,TRK-01,DRV-001,JOB-2024-001,Class 5 Gravel,Aggregate Industries - Rogers MN,Knollwood HOA - Hopkins MN,2024-09-03 14:05:00,22.100,5,Short load - pit closing early
+LD-2024-0006,TRK-01,DRV-001,JOB-2024-002,Topsoil,Stonebrooke Farms - Shakopee MN,Ryan Companies Lot 14 - Eden Prairie MN,2024-09-04 06:58:00,18.750,1,
+LD-2024-0007,TRK-01,DRV-001,JOB-2024-002,Topsoil,Stonebrooke Farms - Shakopee MN,Ryan Companies Lot 14 - Eden Prairie MN,2024-09-04 08:40:00,19.010,2,
+LD-2024-0008,TRK-01,DRV-001,JOB-2024-002,Topsoil,Stonebrooke Farms - Shakopee MN,Ryan Companies Lot 14 - Eden Prairie MN,2024-09-04 10:22:00,18.880,3,
+LD-2024-0009,TRK-01,DRV-001,JOB-2024-002,Topsoil,Stonebrooke Farms - Shakopee MN,Ryan Companies Lot 14 - Eden Prairie MN,2024-09-04 12:11:00,19.200,4,
+LD-2024-0010,TRK-01,DRV-001,JOB-2024-002,Topsoil,Stonebrooke Farms - Shakopee MN,Ryan Companies Lot 14 - Eden Prairie MN,2024-09-04 14:00:00,18.600,5,
+LD-2024-0011,TRK-01,DRV-001,JOB-2024-003,Demolition Debris,Emerson Ave Demo Site - Minneapolis MN,Burnsville Landfill - Burnsville MN,2024-09-05 07:30:00,14.200,1,Mixed concrete and masonry
+LD-2024-0012,TRK-01,DRV-001,JOB-2024-003,Demolition Debris,Emerson Ave Demo Site - Minneapolis MN,Burnsville Landfill - Burnsville MN,2024-09-05 09:45:00,13.880,2,
+LD-2024-0013,TRK-01,DRV-001,JOB-2024-003,Demolition Debris,Emerson Ave Demo Site - Minneapolis MN,Burnsville Landfill - Burnsville MN,2024-09-05 12:00:00,14.500,3,
+LD-2024-0014,TRK-01,DRV-001,JOB-2024-003,Demolition Debris,Emerson Ave Demo Site - Minneapolis MN,Burnsville Landfill - Burnsville MN,2024-09-05 14:20:00,13.990,4,
+LD-2024-0015,TRK-01,DRV-001,JOB-2024-004,Road Base,Knife River - Hamel MN,Carver County Rd 10 Project - Chaska MN,2024-09-09 06:45:00,23.110,1,
+LD-2024-0016,TRK-01,DRV-001,JOB-2024-004,Road Base,Knife River - Hamel MN,Carver County Rd 10 Project - Chaska MN,2024-09-09 08:30:00,22.900,2,
+LD-2024-0017,TRK-01,DRV-001,JOB-2024-004,Road Base,Knife River - Hamel MN,Carver County Rd 10 Project - Chaska MN,2024-09-09 10:15:00,23.050,3,
+LD-2024-0018,TRK-01,DRV-001,JOB-2024-004,Road Base,Knife River - Hamel MN,Carver County Rd 10 Project - Chaska MN,2024-09-09 12:05:00,22.780,4,
+LD-2024-0019,TRK-01,DRV-001,JOB-2024-004,Road Base,Knife River - Hamel MN,Carver County Rd 10 Project - Chaska MN,2024-09-09 14:00:00,23.200,5,
+LD-2024-0020,TRK-01,DRV-001,JOB-2024-004,Road Base,Knife River - Hamel MN,Carver County Rd 10 Project - Chaska MN,2024-09-09 15:45:00,22.650,6,

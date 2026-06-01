@@ -1,0 +1,54 @@
+# North Star Hauling — .gitignore
+
+# ─── CREDENTIALS / SECRETS ───────────────────────────────────────────────────
+.env
+*.env
+secrets.json
+credentials.json
+*.key
+*.pem
+
+# ─── SAS ─────────────────────────────────────────────────────────────────────
+*.log
+*.lst
+work/
+sasuser/
+sasmacr/
+
+# ─── PYTHON ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# ─── DATA — never commit real business data ───────────────────────────────────
+data/live/
+data/real/
+*.mdb
+*.accdb
+
+# Keep synthetic sample data
+!data/sample/
+
+# ─── REPORTS (generated; don't version PDF outputs) ──────────────────────────
+reports/
+
+# ─── OS / EDITOR ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+*.suo
+*.user
+
+# ─── SQL BACKUPS ─────────────────────────────────────────────────────────────
+*.bak
+*.mdf
+*.ldf
